@@ -35,3 +35,7 @@ export function failureError(cause: unknown): RevealError {
           : 'errGeneric',
   }
 }
+
+export function passwordMissing(hasPassword: boolean, password: string): boolean {
+  return hasPassword && password.length === 0
+}

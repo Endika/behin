@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { NetworkError, RequestError, type OpenResult } from '@/api'
-import { failureError, nextStep, type Step } from '@/views/reveal-flow'
+import { failureError, nextStep, passwordMissing, type Step } from '@/views/reveal-flow'
 
 const ok: OpenResult = { status: 'ok', ciphertext: 'c', iv: 'i' }
 
@@ -49,5 +49,16 @@ describe('failureError', () => {
     ['a non-error', 'boom', 'errGeneric'],
   ])('%s', (_name, cause, key) => {
     expect(failureError(cause)).toEqual({ key })
+  })
+})
+
+describe('passwordMissing', () => {
+  it.each([
+    ['password note, nothing typed', true, '', true],
+    ['password note, typed', true, 'x', false],
+    ['no password note, nothing typed', false, '', false],
+    ['no password note, typed', false, 'x', false],
+  ])('%s', (_name, hasPassword, password, expected) => {
+    expect(passwordMissing(hasPassword, password)).toBe(expected)
   })
 })
