@@ -22,6 +22,7 @@ export const tables: Record<Locale, Record<MessageKey, string>> = { es, en, eu, 
 let current: Locale = 'es'
 
 export function isLocale(value: unknown): value is Locale {
+  // Stryker disable next-line ConditionalExpression: includes() already rejects non-strings; typeof only narrows the type
   return typeof value === 'string' && (LOCALES as readonly string[]).includes(value)
 }
 

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { LOCALES, detectLocale, setLocale, t, tables } from '@/i18n'
 
 describe('i18n', () => {
@@ -36,5 +36,12 @@ describe('i18n', () => {
   it('fills placeholders', () => {
     setLocale('en')
     expect(t('noteCounter', { n: 3, max: 10 })).toBe('3 / 10 bytes')
+    expect(t('noteCounter', { n: 3 })).toBe('3 / {max} bytes')
+    expect(t('noteCounter')).toBe('{n} / {max} bytes')
+  })
+
+  it('starts in Spanish', async () => {
+    vi.resetModules()
+    expect((await import('@/i18n')).getLocale()).toBe('es')
   })
 })
