@@ -148,6 +148,8 @@ export async function unlock(key: Uint8Array, password?: string): Promise<Unlock
     async decrypt(ciphertext, iv) {
       try {
         const ivBytes = fromBase64(iv)
+        // Stryker disable next-line all: defence in depth; GCM authentication already rejects any other iv length
+        if (ivBytes.length !== 12) throw new TypeError('Invalid iv length')
         const plaintext = await crypto.subtle.decrypt(
           { name: 'AES-GCM', iv: ivBytes as BufferSource },
           encKey,
