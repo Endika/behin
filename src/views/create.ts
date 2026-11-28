@@ -1,12 +1,20 @@
-import { CapacityError, NetworkError, RequestError, type TtlSeconds } from '@/api'
-import { MAX_NOTE_BYTES, sealNote, utf8Bytes } from '@/crypto'
+import type { TtlSeconds } from '@/api'
+import { MAX_NOTE_BYTES, sealNote } from '@/crypto'
 import { h, icon } from '@/dom'
 import { t, type MessageKey } from '@/i18n'
 import { buildLink } from '@/link'
 import { copyButton } from './copy'
+import {
+  DEFAULT_TTL,
+  TTLS,
+  canCreate,
+  createErrorKey,
+  noteStatus,
+  passwordToUse,
+  type NoteWarning,
+} from './create-logic'
 import type { View, ViewDeps } from './types'
 
-const TTLS: readonly TtlSeconds[] = [600, 3600, 86400, 604800]
 const NO_AUTOFIX = { autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false' }
 
 type Result = { link: string; ttl: TtlSeconds; hasPassword: boolean }
@@ -16,7 +24,7 @@ export function createView(container: HTMLElement, deps: ViewDeps): View {
   let password = ''
   let passwordOpen = false
   let passwordShown = false
-  let ttl: TtlSeconds = 86400
+  let ttl: TtlSeconds = DEFAULT_TTL
   let busy = false
   let error: MessageKey | null = null
   let result: Result | null = null
@@ -24,25 +32,13 @@ export function createView(container: HTMLElement, deps: ViewDeps): View {
   let disposed = false
   let refresh: () => void = () => {}
 
-  function errorKey(cause: unknown): MessageKey {
-    if (cause instanceof CapacityError) return 'errCapacity'
-    if (cause instanceof NetworkError) return 'errNetwork'
-    if (cause instanceof RequestError) return 'errRequest'
-    return 'errGeneric'
-  }
-
-  const isEmpty = (): boolean => text.trim().length === 0
-  const isOver = (): boolean => utf8Bytes(text) > MAX_NOTE_BYTES
-  const hasNull = (): boolean => text.includes('\0')
-  const isInvalid = (): boolean => isEmpty() || isOver() || hasNull()
-
   async function submit(): Promise<void> {
-    if (busy || isInvalid()) return
+    if (busy || !canCreate(text)) return
     busy = true
     error = null
     refresh()
     try {
-      const usedPassword = passwordOpen && password.length > 0 ? password : undefined
+      const usedPassword = passwordToUse(passwordOpen, password)
       const { key, sealed } = await sealNote(text, usedPassword)
       const id = await deps.api.create(sealed, ttl)
       if (disposed) return
@@ -57,7 +53,7 @@ export function createView(container: HTMLElement, deps: ViewDeps): View {
       draw(true)
       return
     } catch (cause) {
-      error = errorKey(cause)
+      error = createErrorKey(cause)
     }
     if (disposed) return
     busy = false
@@ -114,24 +110,23 @@ export function createView(container: HTMLElement, deps: ViewDeps): View {
     const warn = h('p', { class: 'error', id: 'too-long', role: 'alert' })
     const banner = h('div', { class: 'banner-slot' })
     const submitBtn = h('button', { type: 'submit', class: 'primary' })
-    let lastWarning: MessageKey | null = null
+    let lastWarning: NoteWarning | null = null
 
     function paintCounter(): void {
-      const n = utf8Bytes(text)
-      counter.textContent =
-        n > MAX_NOTE_BYTES * 0.8 ? t('noteCounter', { n, max: MAX_NOTE_BYTES }) : ''
-      counter.classList.toggle('over', n > MAX_NOTE_BYTES)
-      const warning: MessageKey | null =
-        n > MAX_NOTE_BYTES ? 'noteTooLong' : hasNull() ? 'noteHasNull' : null
-      if (warning !== lastWarning) {
-        lastWarning = warning
-        warn.textContent = warning ? t(warning, { max: MAX_NOTE_BYTES }) : ''
-        area.setAttribute('aria-invalid', String(warning !== null))
+      const status = noteStatus(text)
+      counter.textContent = status.showCounter
+        ? t('noteCounter', { n: status.bytes, max: MAX_NOTE_BYTES })
+        : ''
+      counter.classList.toggle('over', status.over)
+      if (status.warning !== lastWarning) {
+        lastWarning = status.warning
+        warn.textContent = status.warning ? t(status.warning, { max: MAX_NOTE_BYTES }) : ''
+        area.setAttribute('aria-invalid', String(status.warning !== null))
       }
     }
 
     function paintSubmit(): void {
-      submitBtn.disabled = busy || isInvalid()
+      submitBtn.disabled = busy || !canCreate(text)
       submitBtn.replaceChildren(
         busy ? icon('spinner', 'spin') : '',
         busy ? t('creating') : t('createButton'),
