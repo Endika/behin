@@ -3,7 +3,13 @@ import { h, icon } from '@/dom'
 import { t, type MessageKey } from '@/i18n'
 import { parseFragment } from '@/link'
 import { copyButton } from './copy'
-import { failureError, nextStep, type Phase, type RevealError } from './reveal-flow'
+import {
+  failureError,
+  nextStep,
+  passwordMissing,
+  type Phase,
+  type RevealError,
+} from './reveal-flow'
 import type { View, ViewDeps } from './types'
 
 export function revealView(container: HTMLElement, deps: ViewDeps): View {
@@ -35,7 +41,7 @@ export function revealView(container: HTMLElement, deps: ViewDeps): View {
 
   async function reveal(): Promise<void> {
     if (busy || !link) return
-    if (link.hasPassword && password.length === 0) return
+    if (passwordMissing(link.hasPassword, password)) return
     busy = true
     error = null
     refresh()
@@ -93,7 +99,7 @@ export function revealView(container: HTMLElement, deps: ViewDeps): View {
     const button = h('button', { type: 'submit', class: 'primary' })
     const banner = h('div', { class: 'banner-slot' })
     function paint(): void {
-      button.disabled = busy || (!!link?.hasPassword && password.length === 0)
+      button.disabled = busy || (!!link && passwordMissing(link.hasPassword, password))
       button.setAttribute('aria-busy', String(busy))
       button.replaceChildren(
         busy ? icon('spinner', 'spin') : '',
