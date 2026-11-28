@@ -1,4 +1,5 @@
 import type { SealedNote } from './crypto'
+import { UUID } from './uuid'
 
 export type TtlSeconds = 600 | 3600 | 86400 | 604800
 
@@ -14,7 +15,9 @@ export interface NotesApi {
 
 export class NetworkError extends Error {
   constructor(options?: ErrorOptions) {
+    // Stryker disable next-line StringLiteral: message and name are not part of the contract; callers use instanceof
     super('Network or server error', options)
+    // Stryker disable next-line StringLiteral: see above
     this.name = 'NetworkError'
   }
 }
@@ -23,7 +26,9 @@ export const CAPACITY_MESSAGE = 'capacity reached'
 
 export class CapacityError extends Error {
   constructor() {
+    // Stryker disable next-line StringLiteral: message and name are not part of the contract; callers use instanceof
     super('The service is at capacity')
+    // Stryker disable next-line StringLiteral: see above
     this.name = 'CapacityError'
   }
 }
@@ -31,15 +36,16 @@ export class CapacityError extends Error {
 export class RequestError extends Error {
   readonly status: number
   constructor(status: number) {
+    // Stryker disable next-line StringLiteral: message and name are not part of the contract; callers use instanceof
     super(`Request rejected (${status})`)
+    // Stryker disable next-line StringLiteral: see above
     this.name = 'RequestError'
     this.status = status
   }
 }
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
-
 function isRecord(value: unknown): value is Record<string, unknown> {
+  // Stryker disable next-line ConditionalExpression: JSON.parse yields no primitive with properties, so typeof adds nothing beyond the null check
   return typeof value === 'object' && value !== null
 }
 
