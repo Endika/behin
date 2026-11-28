@@ -88,24 +88,46 @@ describe('http api', () => {
   it('maps failures to typed errors', async () => {
     const make = (respond: () => Response | Promise<Response>) =>
       createHttpApi('https://x', 'k', recorder(respond).fetchFn)
-    const boom = () => Promise.reject(new TypeError('offline'))
+    const offline = new TypeError('offline')
+    const boom = () => Promise.reject(offline)
     await expect(make(boom).open(ID, 'g', 'a')).rejects.toBeInstanceOf(NetworkError)
-    await expect(make(() => json({}, 503)).open(ID, 'g', 'a')).rejects.toBeInstanceOf(NetworkError)
-    await expect(
-      make(() => new Response('<html>', { status: 200 })).open(ID, 'g', 'a'),
-    ).rejects.toBeInstanceOf(NetworkError)
+    await expect(make(boom).open(ID, 'g', 'a')).rejects.toHaveProperty('cause', offline)
+    for (const status of [499, 500, 503]) {
+      const failure = make(() => json({}, status)).open(ID, 'g', 'a')
+      await expect(failure).rejects.toBeInstanceOf(status === 499 ? RequestError : NetworkError)
+    }
+    const notJson = make(() => new Response('<html>', { status: 200 })).open(ID, 'g', 'a')
+    await expect(notJson).rejects.toBeInstanceOf(NetworkError)
+    await expect(notJson).rejects.toHaveProperty('cause', expect.any(SyntaxError))
     await expect(
       make(() => json({ message: 'capacity reached' }, 400)).create(sealed, 600),
     ).rejects.toBeInstanceOf(CapacityError)
     const rejected = make(() => json({ message: 'invalid p_ttl_seconds' }, 400)).create(sealed, 600)
     await expect(rejected).rejects.toBeInstanceOf(RequestError)
     await expect(rejected).rejects.toMatchObject({ status: 400 })
+    await expect(make(() => json(null, 400)).open(ID, 'g', 'a')).rejects.toBeInstanceOf(
+      RequestError,
+    )
   })
 
   it('rejects malformed success bodies', async () => {
     const make = (body: unknown) =>
       createHttpApi('https://x', 'k', recorder(() => json(body)).fetchFn)
-    await expect(make('not-a-uuid').create(sealed, 600)).rejects.toBeInstanceOf(NetworkError)
+    for (const body of ['not-a-uuid', `x${ID}`, `${ID}x`, ID.toUpperCase(), [ID], null]) {
+      await expect(make(body).create(sealed, 600)).rejects.toBeInstanceOf(NetworkError)
+    }
+    for (const body of [null, 'gone', ['gone']]) {
+      await expect(make(body).open(ID, 'g', 'a')).rejects.toBeInstanceOf(NetworkError)
+    }
+    await expect(make({ status: 'maybe', remaining: 2 }).open(ID, 'g', 'a')).rejects.toBeInstanceOf(
+      NetworkError,
+    )
+    await expect(
+      make({ status: 'maybe', ciphertext: 'c', iv: 'i' }).open(ID, 'g', 'a'),
+    ).rejects.toBeInstanceOf(NetworkError)
+    expect(
+      await make({ status: 'ok', ciphertext: 'c', iv: 'i', remaining: 2 }).open(ID, 'g', 'a'),
+    ).toEqual({ status: 'ok', ciphertext: 'c', iv: 'i' })
     await expect(make({ status: 'maybe' }).open(ID, 'g', 'a')).rejects.toBeInstanceOf(NetworkError)
     await expect(make({ status: 'wrong' }).open(ID, 'g', 'a')).rejects.toBeInstanceOf(NetworkError)
     await expect(make({ status: 'ok', iv: 'i' }).open(ID, 'g', 'a')).rejects.toBeInstanceOf(

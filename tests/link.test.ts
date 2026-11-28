@@ -42,11 +42,14 @@ describe('link', () => {
   it('returns null for empty input', () => {
     expect(parseFragment('')).toBeNull()
     expect(parseFragment('#')).toBeNull()
+    expect(parseFragment(`#${ID}`)).toBeNull()
   })
 
   it('returns null for a bad uuid', () => {
     expect(parseFragment(`#not-a-uuid.${keyPart()}`)).toBeNull()
     expect(parseFragment(`#${ID.toUpperCase()}.${keyPart()}`)).toBeNull()
+    expect(parseFragment(`#x${ID}.${keyPart()}`)).toBeNull()
+    expect(parseFragment(`#${ID}x.${keyPart()}`)).toBeNull()
   })
 
   it('returns null for keys of 42 and 44 chars', () => {
@@ -57,7 +60,12 @@ describe('link', () => {
   it('returns null for a key that is not 32 bytes of valid base64url', () => {
     expect(parseFragment(`#${ID}.${'+'.repeat(43)}`)).toBeNull()
     expect(parseFragment(`#${ID}.${'B'.repeat(43)}`)).toBeNull()
+    expect(parseFragment(`#${ID}.${'+'.repeat(42)}A`)).toBeNull()
+    expect(parseFragment(`#${ID}.${'/'.repeat(42)}A`)).toBeNull()
     expect(parseFragment(`#${ID}.${'A'.repeat(43)}`)).not.toBeNull()
+    expect(parseFragment(`#${ID}.${'A'.repeat(47)}`)).toBeNull()
+    expect(parseFragment(`#${ID}.x${keyPart()}`)).toBeNull()
+    expect(parseFragment(`#${ID}.${keyPart()}x`)).toBeNull()
   })
 
   it('returns null for a suffix other than p', () => {
