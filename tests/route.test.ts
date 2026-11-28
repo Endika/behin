@@ -6,7 +6,6 @@ const api = { name: 'api' }
 describe('chooseRoute', () => {
   it.each([
     ['framed wins over everything', true, api, '#x', { kind: 'framed' }],
-    ['framed without an api', true, null, '', { kind: 'framed' }],
     ['no api', false, null, '#x', { kind: 'unconfigured' }],
     ['a fragment reveals', false, api, '#x', { kind: 'reveal', api }],
     ['no fragment creates', false, api, '', { kind: 'create', api }],

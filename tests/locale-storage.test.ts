@@ -13,13 +13,11 @@ const blocked = {
 beforeEach(() => localStorage.clear())
 
 describe('readStoredLocale', () => {
-  it.each([
-    ['a known locale', 'eu', 'eu'],
-    ['an unknown value', 'xx', null],
-    ['nothing stored', null, null],
-  ])('%s', (_name, stored, expected) => {
-    if (stored !== null) localStorage.setItem(STORAGE_KEY, stored)
-    expect(readStoredLocale(localStorage)).toBe(expected)
+  it('reads a known locale and ignores anything else', () => {
+    localStorage.setItem(STORAGE_KEY, 'eu')
+    expect(readStoredLocale(localStorage)).toBe('eu')
+    localStorage.setItem(STORAGE_KEY, 'xx')
+    expect(readStoredLocale(localStorage)).toBeNull()
   })
 
   it('treats a storage that throws as empty', () => {

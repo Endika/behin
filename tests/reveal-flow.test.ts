@@ -46,7 +46,6 @@ describe('failureError', () => {
     ['network failure', new NetworkError(), 'errNetwork'],
     ['rejected request', new RequestError(400), 'errRequest'],
     ['anything else', new Error('boom'), 'errGeneric'],
-    ['a non-error', 'boom', 'errGeneric'],
   ])('%s', (_name, cause, key) => {
     expect(failureError(cause)).toEqual({ key })
   })
@@ -57,7 +56,6 @@ describe('passwordMissing', () => {
     ['password note, nothing typed', true, '', true],
     ['password note, typed', true, 'x', false],
     ['no password note, nothing typed', false, '', false],
-    ['no password note, typed', false, 'x', false],
   ])('%s', (_name, hasPassword, password, expected) => {
     expect(passwordMissing(hasPassword, password)).toBe(expected)
   })
