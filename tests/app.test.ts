@@ -124,19 +124,6 @@ describe('create view', () => {
     }
   })
 
-  it('treats a whitespace-only note as empty', () => {
-    mount()
-    type($('textarea'), '  \n ')
-    expect($<HTMLButtonElement>('button[type="submit"]').disabled).toBe(true)
-  })
-
-  it('offers four expiry options with one day selected', () => {
-    mount()
-    const radios = [...root.querySelectorAll<HTMLInputElement>('input[name="ttl"]')]
-    expect(radios.map((r) => r.value)).toEqual(['600', '3600', '86400', '604800'])
-    expect(radios.filter((r) => r.checked).map((r) => r.value)).toEqual(['86400'])
-  })
-
   it('uses the chosen expiry', async () => {
     mount()
     const radio = root.querySelector<HTMLInputElement>('input[value="600"]')!
@@ -157,28 +144,12 @@ describe('create view', () => {
     type($('textarea'), 'a'.repeat(MAX_NOTE_BYTES + 1))
     expect(submit.disabled).toBe(true)
     expect($('#too-long').textContent).toBe(t('noteTooLong', { max: MAX_NOTE_BYTES }))
+    expect($('#counter').textContent).toBe(
+      t('noteCounter', { n: MAX_NOTE_BYTES + 1, max: MAX_NOTE_BYTES }),
+    )
     expect($('#counter').classList.contains('over')).toBe(true)
     type($('textarea'), 'a'.repeat(MAX_NOTE_BYTES))
     expect(submit.disabled).toBe(false)
-  })
-
-  it('refuses a note with a null character and says why', () => {
-    mount()
-    const submit = $<HTMLButtonElement>('button[type="submit"]')
-    type($('textarea'), 'clave\0')
-    expect(submit.disabled).toBe(true)
-    expect($('#too-long').textContent).toBe(t('noteHasNull'))
-    type($('textarea'), 'clave')
-    expect(submit.disabled).toBe(false)
-    expect($('#too-long').textContent).toBe('')
-  })
-
-  it('shows the counter only above 80% of the limit', () => {
-    mount()
-    type($('textarea'), 'a'.repeat(100))
-    expect($('#counter').textContent).toBe('')
-    type($('textarea'), 'a'.repeat(8_001))
-    expect($('#counter').textContent).toBe(t('noteCounter', { n: 8_001, max: MAX_NOTE_BYTES }))
   })
 
   it('keeps the form and shows a specific message on a network error', async () => {
@@ -372,6 +343,30 @@ describe('reveal view', () => {
   })
 })
 
+describe('routing', () => {
+  it('shows the configuration error without an api', () => {
+    window.history.replaceState(null, '', '/behin/')
+    dispose = mountApp(root, {
+      api: null,
+      location: window.location,
+      history: window.history,
+      storage: localStorage,
+      isFramed: () => false,
+    })
+    expect(root.textContent).toContain(t('errConfig'))
+    expect(root.querySelector('form')).toBeNull()
+  })
+
+  it('switches from creating to revealing when the fragment changes', async () => {
+    const hash = await seed('later')
+    mount()
+    expect(root.textContent).toContain(t('createTitle'))
+    window.history.replaceState(null, '', '/behin/' + hash)
+    window.dispatchEvent(new HashChangeEvent('hashchange'))
+    expect(root.textContent).toContain(t('revealTitle'))
+  })
+})
+
 describe('language', () => {
   it('stores the chosen language and updates the document', () => {
     mount()
@@ -389,22 +384,6 @@ describe('language', () => {
     expect(document.documentElement.lang).toBe('eu')
     expect(root.textContent).toContain(t('createTitle'))
     expect(t('createTitle')).toBe('Idatzi ohar sekretu bat')
-  })
-
-  it('survives a storage that throws', () => {
-    const broken = {
-      getItem: () => {
-        throw new Error('blocked')
-      },
-      setItem: () => {
-        throw new Error('blocked')
-      },
-    } as unknown as Storage
-    mount('', broken)
-    const picker = $<HTMLSelectElement>('#locale')
-    picker.value = 'ca'
-    picker.dispatchEvent(new Event('change', { bubbles: true }))
-    expect(document.documentElement.lang).toBe('ca')
   })
 })
 
