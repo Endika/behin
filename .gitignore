@@ -18,3 +18,5 @@ Thumbs.db
 
 .superpowers/
 .impeccable/
+.stryker-tmp
+reports
