@@ -172,6 +172,19 @@ describe('create view', () => {
   })
 })
 
+describe('create guards', () => {
+  it('sends nothing for an empty note, and only once for a double submit', async () => {
+    mount()
+    submit()
+    expect(fake.rows().size).toBe(0)
+    type($('textarea'), 'once')
+    submit()
+    submit()
+    await vi.waitFor(() => $('#link'))
+    expect(fake.rows().size).toBe(1)
+  })
+})
+
 describe('reveal view', () => {
   it('makes no calls until Revelar is pressed, then shows the note and wipes the fragment', async () => {
     const hash = await seed('Wi-Fi casa: tortuga-azul-73')
