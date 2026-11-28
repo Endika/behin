@@ -1,20 +1,12 @@
 import type { NotesApi } from '@/api'
 import { h, icon } from '@/dom'
-import {
-  LOCALES,
-  LOCALE_NAMES,
-  detectLocale,
-  getLocale,
-  isLocale,
-  setLocale,
-  t,
-  type Locale,
-} from '@/i18n'
+import { LOCALES, LOCALE_NAMES, detectLocale, getLocale, isLocale, setLocale, t } from '@/i18n'
+import { readStoredLocale, storeLocale } from '@/locale-storage'
+import { chooseRoute } from '@/route'
 import { createView } from '@/views/create'
 import { revealView } from '@/views/reveal'
 import type { View } from '@/views/types'
 
-export const STORAGE_KEY = 'behin.locale'
 const SOURCE_URL = 'https://github.com/Endika/behin'
 
 export interface AppDeps {
@@ -23,23 +15,6 @@ export interface AppDeps {
   history: History
   storage: Storage
   isFramed?: () => boolean
-}
-
-function readStoredLocale(storage: Storage): Locale | null {
-  try {
-    const value = storage.getItem(STORAGE_KEY)
-    return isLocale(value) ? value : null
-  } catch {
-    return null
-  }
-}
-
-function storeLocale(storage: Storage, locale: Locale): void {
-  try {
-    storage.setItem(STORAGE_KEY, locale)
-  } catch {
-    // Storage can be blocked; the choice then lasts only for this visit.
-  }
 }
 
 export function mountApp(root: HTMLElement, deps: AppDeps): () => void {
@@ -121,7 +96,8 @@ export function mountApp(root: HTMLElement, deps: AppDeps): () => void {
   function route(): void {
     view?.dispose()
     const framed = deps.isFramed ? deps.isFramed() : window.top !== window.self
-    if (framed) {
+    const next = chooseRoute(framed, deps.api, deps.location.hash)
+    if (next.kind === 'framed') {
       view = {
         dispose: () => {},
         draw: () =>
@@ -145,7 +121,7 @@ export function mountApp(root: HTMLElement, deps: AppDeps): () => void {
             ),
           ),
       }
-    } else if (!deps.api) {
+    } else if (next.kind === 'unconfigured') {
       view = {
         dispose: () => {},
         draw: () =>
@@ -164,8 +140,8 @@ export function mountApp(root: HTMLElement, deps: AppDeps): () => void {
           ),
       }
     } else {
-      const viewDeps = { api: deps.api, location: deps.location, history: deps.history }
-      view = deps.location.hash ? revealView(main, viewDeps) : createView(main, viewDeps)
+      const viewDeps = { api: next.api, location: deps.location, history: deps.history }
+      view = next.kind === 'reveal' ? revealView(main, viewDeps) : createView(main, viewDeps)
     }
     view.draw()
   }
