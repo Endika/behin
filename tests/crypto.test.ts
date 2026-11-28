@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   DecryptError,
   MAX_NOTE_BYTES,
@@ -12,6 +12,23 @@ import {
 async function sha256Base64(bytes: Uint8Array): Promise<string> {
   const digest = await crypto.subtle.digest('SHA-256', bytes as BufferSource)
   return toBase64(new Uint8Array(digest))
+}
+
+afterEach(() => {
+  vi.restoreAllMocks()
+})
+
+const VECTORS: Record<string, { ciphertext: string; gate: string; auth: string }> = {
+  '': {
+    ciphertext: 'FOBmibZMD4kCn0nvyiaiWw1X3xUM6MrrHABJey98SOk=',
+    gate: 'zaNS1TdGtJBnRPmaKa+Kd2Bn3Y2h5LSlV5jVK3bRo88=',
+    auth: 'MC3KIFtOHxOFz70a9wGdan+0NACpAWaxjLXdMGL0/wQ=',
+  },
+  'correct horse': {
+    ciphertext: 'bBurWJjIkcds37WfJ5B0qGwFU0+ZzrUO6e1EKHYCcCM=',
+    gate: 'zaNS1TdGtJBnRPmaKa+Kd2Bn3Y2h5LSlV5jVK3bRo88=',
+    auth: 'yUPRVDl2Bm27ud2SC+xhmul5km7mH2ajSDXFgW/YjLU=',
+  },
 }
 
 describe('crypto', () => {
@@ -51,9 +68,9 @@ describe('crypto', () => {
   it('wrong key throws', async () => {
     const { sealed } = await sealNote('secreto')
     const other = crypto.getRandomValues(new Uint8Array(32))
-    await expect(
-      (await unlock(other, undefined)).decrypt(sealed.ciphertext, sealed.iv),
-    ).rejects.toBeInstanceOf(DecryptError)
+    const attempt = (await unlock(other, undefined)).decrypt(sealed.ciphertext, sealed.iv)
+    await expect(attempt).rejects.toBeInstanceOf(DecryptError)
+    await expect(attempt).rejects.toHaveProperty('cause')
   })
 
   it('tampered ciphertext throws', async () => {
@@ -170,4 +187,27 @@ describe('crypto', () => {
     expect(toBase64(new Uint8Array(digest))).toBe(sealed.gateHash)
     expect((await unlock(new Uint8Array(32).fill(1))).gate).not.toBe(plain.gate)
   })
+
+  it.each([undefined, 'correct horse'])(
+    'pins the key derivation to fixed outputs (password: %s)',
+    async (password) => {
+      let calls = 0
+      vi.spyOn(crypto, 'getRandomValues').mockImplementation(((array: Uint8Array) => {
+        const offset = calls++ === 0 ? 1 : 101
+        array.forEach((_, i) => (array[i] = offset + i))
+        return array
+      }) as typeof crypto.getRandomValues)
+      const importKey = vi.spyOn(crypto.subtle, 'importKey')
+      const { key, sealed } = await sealNote('hola behin', password)
+      expect(importKey.mock.calls.map((call) => call[3])).toEqual(
+        importKey.mock.calls.map(() => false),
+      )
+      const unlocked = await unlock(key, password)
+      expect({
+        ciphertext: await sha256Base64(fromBase64(sealed.ciphertext)),
+        gate: unlocked.gate,
+        auth: unlocked.auth,
+      }).toEqual(VECTORS[password ?? ''])
+    },
+  )
 })

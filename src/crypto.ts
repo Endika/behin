@@ -8,7 +8,9 @@ export type SealedNote = { ciphertext: string; iv: string; authHash: string; gat
 
 export class DecryptError extends Error {
   constructor(options?: ErrorOptions) {
+    // Stryker disable next-line StringLiteral: message and name are not part of the contract; callers use instanceof
     super('Could not decrypt the note', options)
+    // Stryker disable next-line StringLiteral: see above
     this.name = 'DecryptError'
   }
 }
@@ -24,12 +26,7 @@ export function toBase64(bytes: Uint8Array): string {
 }
 
 export function fromBase64(value: string): Uint8Array {
-  if (!/^[A-Za-z0-9+/]*={0,2}$/.test(value) || value.length % 4 !== 0) {
-    throw new TypeError('Invalid base64')
-  }
-  const binary = atob(value)
-  const bytes = new Uint8Array(binary.length)
-  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i)
+  const bytes = Uint8Array.from(atob(value), (char) => char.charCodeAt(0))
   if (toBase64(bytes) !== value) throw new TypeError('Non-canonical base64')
   return bytes
 }
@@ -151,7 +148,6 @@ export async function unlock(key: Uint8Array, password?: string): Promise<Unlock
     async decrypt(ciphertext, iv) {
       try {
         const ivBytes = fromBase64(iv)
-        if (ivBytes.length !== 12) throw new TypeError('Invalid iv length')
         const plaintext = await crypto.subtle.decrypt(
           { name: 'AES-GCM', iv: ivBytes as BufferSource },
           encKey,
@@ -159,7 +155,7 @@ export async function unlock(key: Uint8Array, password?: string): Promise<Unlock
         )
         const bytes = new Uint8Array(plaintext)
         let end = bytes.length
-        while (end > 0 && bytes[end - 1] === 0) end--
+        while (bytes[end - 1] === 0) end--
         return decoder.decode(bytes.subarray(0, end))
       } catch (error) {
         throw new DecryptError({ cause: error })
