@@ -6,14 +6,13 @@ function encodeKey(key: Uint8Array): string {
 }
 
 function decodeKey(value: string): Uint8Array | null {
+  // Stryker disable BlockStatement: parseFragment treats an undefined key like null
   try {
     const bytes = fromBase64(value.replaceAll('-', '+').replaceAll('_', '/') + '=')
     return bytes.length === 32 ? bytes : null
-    // Stryker disable BlockStatement: parseFragment treats undefined and null alike
   } catch {
     return null
   }
-  // Stryker restore BlockStatement
 }
 
 export function buildLink(base: string, id: string, key: Uint8Array, hasPassword: boolean): string {
