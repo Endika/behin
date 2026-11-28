@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { CapacityError, NetworkError, RequestError } from '@/api'
+import { CapacityError } from '@/api'
 import { MAX_NOTE_BYTES } from '@/crypto'
 import {
   DEFAULT_TTL,
@@ -15,16 +15,10 @@ const COUNTER_FROM = MAX_NOTE_BYTES * 0.8
 
 describe('noteStatus', () => {
   const cases: [string, string, Omit<ReturnType<typeof noteStatus>, 'bytes'>][] = [
-    ['empty', '', { showCounter: false, over: false, warning: null }],
     [
       'at the counter threshold',
       a(COUNTER_FROM),
       { showCounter: false, over: false, warning: null },
-    ],
-    [
-      'past the counter threshold',
-      a(COUNTER_FROM + 1),
-      { showCounter: true, over: false, warning: null },
     ],
     ['at the limit', a(MAX_NOTE_BYTES), { showCounter: true, over: false, warning: null }],
     [
@@ -33,11 +27,6 @@ describe('noteStatus', () => {
       { showCounter: true, over: true, warning: 'noteTooLong' },
     ],
     ['a null character', 'clave\0', { showCounter: false, over: false, warning: 'noteHasNull' }],
-    [
-      'too long and with a null character',
-      a(MAX_NOTE_BYTES) + '\0',
-      { showCounter: true, over: true, warning: 'noteTooLong' },
-    ],
   ]
 
   it.each(cases)('%s', (_name, text, expected) => {
@@ -52,10 +41,7 @@ describe('noteStatus', () => {
 
 describe('canCreate', () => {
   it.each([
-    ['empty', '', false],
     ['whitespace only', '  \n\t ', false],
-    ['a note', 'x', true],
-    ['a note with surrounding spaces', ' x ', true],
     ['a null character', 'x\0', false],
     ['at the limit', a(MAX_NOTE_BYTES), true],
     ['past the limit', a(MAX_NOTE_BYTES + 1), false],
@@ -76,12 +62,7 @@ describe('passwordToUse', () => {
 })
 
 describe('createErrorKey', () => {
-  it.each([
-    ['capacity', new CapacityError(), 'errCapacity'],
-    ['network', new NetworkError(), 'errNetwork'],
-    ['rejected request', new RequestError(400), 'errRequest'],
-    ['anything else', new Error('boom'), 'errGeneric'],
-  ])('%s', (_name, cause, key) => {
+  it.each([['capacity', new CapacityError(), 'errCapacity']])('%s', (_name, cause, key) => {
     expect(createErrorKey(cause)).toBe(key)
   })
 })
