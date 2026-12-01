@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.2](https://github.com/Endika/behin/compare/v1.1.1...v1.1.2) (2026-12-01)
+
+
+### Bug Fixes
+
+* **deps:** bump cross-spawn to 7.1 ([7a1a578](https://github.com/Endika/behin/commit/7a1a5782d5d0beabdeefebc47042c7149467fdd7))
+
 ## [1.1.1](https://github.com/Endika/behin/compare/v1.1.0...v1.1.1) (2026-11-05)
 
 
