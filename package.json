@@ -15,7 +15,6 @@
     "test:run": "vitest run",
     "test:coverage": "vitest run --coverage",
     "test:sql": "bash scripts/test-sql.sh",
-    "secret-scan": "node scripts/secret-scan.mjs",
     "prepare": "husky"
   },
   "devDependencies": {
