@@ -22,12 +22,12 @@ const VECTORS: Record<string, { ciphertext: string; gate: string; auth: string }
   '': {
     ciphertext: 'FOBmibZMD4kCn0nvyiaiWw1X3xUM6MrrHABJey98SOk=',
     gate: 'zaNS1TdGtJBnRPmaKa+Kd2Bn3Y2h5LSlV5jVK3bRo88=',
-    auth: 'MC3KIFtOHxOFz70a9wGdan+0NACpAWaxjLXdMGL0/wQ=',
+    auth: 'MC3KIFtOHxOFz70a9wGdan+0NACpAWaxjLXdMGL0/wQ=', // gitleaks:allow
   },
   'correct horse': {
     ciphertext: 'bBurWJjIkcds37WfJ5B0qGwFU0+ZzrUO6e1EKHYCcCM=',
     gate: 'zaNS1TdGtJBnRPmaKa+Kd2Bn3Y2h5LSlV5jVK3bRo88=',
-    auth: 'yUPRVDl2Bm27ud2SC+xhmul5km7mH2ajSDXFgW/YjLU=',
+    auth: 'yUPRVDl2Bm27ud2SC+xhmul5km7mH2ajSDXFgW/YjLU=', // gitleaks:allow
   },
 }
 
