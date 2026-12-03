@@ -106,7 +106,7 @@ describe('crypto', () => {
     await expect(u.decrypt(sealed.ciphertext.replace(/=+$/, ''), sealed.iv)).rejects.toBeInstanceOf(
       DecryptError,
     )
-    expect(() => fromBase64('AB==')).toThrow()
+    expect(() => fromBase64('AB==')).toThrow(new TypeError('Non-canonical base64'))
     expect(fromBase64('QQ==')).toEqual(Uint8Array.of(65))
   })
 
@@ -142,8 +142,10 @@ describe('crypto', () => {
   })
 
   it('sealNote rejects empty and oversized text', async () => {
-    await expect(sealNote('')).rejects.toBeInstanceOf(RangeError)
-    await expect(sealNote('a'.repeat(MAX_NOTE_BYTES + 1))).rejects.toBeInstanceOf(RangeError)
+    await expect(sealNote('')).rejects.toThrow(new RangeError('The note is empty'))
+    await expect(sealNote('a'.repeat(MAX_NOTE_BYTES + 1))).rejects.toThrow(
+      new RangeError(`The note exceeds ${MAX_NOTE_BYTES} bytes`),
+    )
     await expect(sealNote('a'.repeat(MAX_NOTE_BYTES))).resolves.toBeDefined()
     await expect(sealNote('\u{1F600}'.repeat(2501))).rejects.toBeInstanceOf(RangeError)
   })
@@ -163,7 +165,7 @@ describe('crypto', () => {
   })
 
   it('refuses U+0000 so the padding stays unambiguous', async () => {
-    await expect(sealNote('abc\0')).rejects.toBeInstanceOf(RangeError)
+    await expect(sealNote('abc\0')).rejects.toThrow(new RangeError('The note contains U+0000'))
     await expect(sealNote('a\0b')).rejects.toBeInstanceOf(RangeError)
   })
 
