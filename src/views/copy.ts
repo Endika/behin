@@ -1,5 +1,5 @@
 import { copyText, h, icon } from '@/dom'
-import { t, type MessageKey } from '@/i18n'
+import { type MessageKey, t } from '@/i18n'
 
 export function copyButton(
   text: string,

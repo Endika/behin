@@ -1,17 +1,17 @@
 import type { TtlSeconds } from '@/api'
 import { MAX_NOTE_BYTES, sealNote } from '@/crypto'
 import { h, icon } from '@/dom'
-import { t, type MessageKey } from '@/i18n'
+import { type MessageKey, t } from '@/i18n'
 import { buildLink } from '@/link'
 import { copyButton } from './copy'
 import {
-  DEFAULT_TTL,
-  TTLS,
   canCreate,
   createErrorKey,
+  DEFAULT_TTL,
+  type NoteWarning,
   noteStatus,
   passwordToUse,
-  type NoteWarning,
+  TTLS,
 } from './create-logic'
 import type { View, ViewDeps } from './types'
 

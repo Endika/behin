@@ -1,6 +1,6 @@
 import type { NotesApi } from '@/api'
 import { h, icon } from '@/dom'
-import { LOCALES, LOCALE_NAMES, detectLocale, getLocale, isLocale, setLocale, t } from '@/i18n'
+import { detectLocale, getLocale, isLocale, LOCALE_NAMES, LOCALES, setLocale, t } from '@/i18n'
 import { readStoredLocale, storeLocale } from '@/locale-storage'
 import { chooseRoute } from '@/route'
 import { createView } from '@/views/create'

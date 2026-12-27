@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { NetworkError, RequestError, type OpenResult } from '@/api'
+import { NetworkError, type OpenResult, RequestError } from '@/api'
 import { failureError, nextStep, passwordMissing, type Step } from '@/views/reveal-flow'
 
 const ok: OpenResult = { status: 'ok', ciphertext: 'c', iv: 'i' }

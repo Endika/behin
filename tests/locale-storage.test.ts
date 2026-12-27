@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { STORAGE_KEY, readStoredLocale, storeLocale } from '@/locale-storage'
+import { readStoredLocale, STORAGE_KEY, storeLocale } from '@/locale-storage'
 
 const blocked = {
   getItem: () => {

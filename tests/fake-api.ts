@@ -1,4 +1,4 @@
-import { RequestError, type NotesApi, type OpenResult } from '@/api'
+import { type NotesApi, type OpenResult, RequestError } from '@/api'
 import { fromBase64, toBase64 } from '@/crypto'
 
 export type FakeRow = {
