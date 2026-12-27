@@ -52,7 +52,7 @@ body {
   min-height: 100dvh;
   background: var(--s-bg);
   color: var(--s-fg);
-  font: 400 15px/1.5 var(--sans);
+  font: 400 15px / 1.5 var(--sans);
   caret-color: var(--s-fg);
   overflow-wrap: break-word;
 }
@@ -139,7 +139,7 @@ body {
 
 .lang select {
   appearance: none;
-  font: 500 13px/1 var(--sans);
+  font: 500 13px / 1 var(--sans);
   color: var(--s-fg);
   background: var(--s-card);
   border: 1px solid var(--s-line);
@@ -244,7 +244,7 @@ legend {
 .field {
   width: 100%;
   min-width: 0;
-  font: 400 15px/1.4 var(--sans);
+  font: 400 15px / 1.4 var(--sans);
   color: var(--s-fg);
   background: var(--s-bg);
   border: 1px solid var(--s-line);
@@ -316,7 +316,7 @@ button,
   border-radius: 9px;
   background: var(--s-btn);
   color: var(--s-btn-fg);
-  font: 600 14px/1 var(--sans);
+  font: 600 14px / 1 var(--sans);
   padding: 14px;
   cursor: pointer;
   display: flex;
@@ -348,7 +348,7 @@ button,
   background: transparent;
   color: var(--s-fg);
   border-radius: 8px;
-  font: 500 13px/1 var(--sans);
+  font: 500 13px / 1 var(--sans);
   cursor: pointer;
   text-decoration: none;
 }
@@ -389,7 +389,7 @@ button,
   border: 0;
   background: none;
   padding: 4px 0;
-  font: 500 13px/1.2 var(--sans);
+  font: 500 13px / 1.2 var(--sans);
   color: var(--s-fg);
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -483,7 +483,7 @@ button,
   background: var(--s-code);
   border-radius: 9px;
   padding: 14px;
-  font: 500 15px/1.4 var(--mono);
+  font: 500 15px / 1.4 var(--mono);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   max-height: 50dvh;
