@@ -2,12 +2,12 @@ import { describe, expect, it } from 'vitest'
 import { CapacityError } from '@/api'
 import { MAX_NOTE_BYTES } from '@/crypto'
 import {
-  DEFAULT_TTL,
-  TTLS,
   canCreate,
   createErrorKey,
+  DEFAULT_TTL,
   noteStatus,
   passwordToUse,
+  TTLS,
 } from '@/views/create-logic'
 
 const a = (n: number): string => 'a'.repeat(n)

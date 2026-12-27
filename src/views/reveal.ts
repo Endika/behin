@@ -1,13 +1,13 @@
 import { unlock } from '@/crypto'
 import { h, icon } from '@/dom'
-import { t, type MessageKey } from '@/i18n'
+import { type MessageKey, t } from '@/i18n'
 import { parseFragment } from '@/link'
 import { copyButton } from './copy'
 import {
   failureError,
   nextStep,
-  passwordMissing,
   type Phase,
+  passwordMissing,
   type RevealError,
 } from './reveal-flow'
 import type { View, ViewDeps } from './types'

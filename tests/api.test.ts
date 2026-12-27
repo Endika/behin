@@ -3,9 +3,9 @@ import { describe, expect, it } from 'vitest'
 import {
   CAPACITY_MESSAGE,
   CapacityError,
+  createHttpApi,
   NetworkError,
   RequestError,
-  createHttpApi,
   type TtlSeconds,
 } from '@/api'
 import { sealNote, toBase64, unlock } from '@/crypto'

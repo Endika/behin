@@ -1,5 +1,5 @@
-import { defineConfig, loadEnv, type Plugin } from 'vite'
 import { resolve } from 'node:path'
+import { defineConfig, loadEnv, type Plugin } from 'vite'
 
 function securityHeaders(connectSrc: string): Plugin {
   const csp = [

@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   DecryptError,
-  MAX_NOTE_BYTES,
   fromBase64,
+  MAX_NOTE_BYTES,
   sealNote,
   toBase64,
   unlock,
@@ -196,7 +196,7 @@ describe('crypto', () => {
       let calls = 0
       vi.spyOn(crypto, 'getRandomValues').mockImplementation(((array: Uint8Array) => {
         const offset = calls++ === 0 ? 1 : 101
-        array.forEach((_, i) => (array[i] = offset + i))
+        for (let i = 0; i < array.length; i++) array[i] = offset + i
         return array
       }) as typeof crypto.getRandomValues)
       const importKey = vi.spyOn(crypto.subtle, 'importKey')

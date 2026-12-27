@@ -1,4 +1,4 @@
-import { NetworkError, RequestError, type OpenResult } from '@/api'
+import { NetworkError, type OpenResult, RequestError } from '@/api'
 import type { MessageKey } from '@/i18n'
 
 export type Phase =

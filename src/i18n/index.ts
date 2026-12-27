@@ -1,7 +1,7 @@
-import { es, type MessageKey } from './es'
-import { en } from './en'
-import { eu } from './eu'
 import { ca } from './ca'
+import { en } from './en'
+import { es, type MessageKey } from './es'
+import { eu } from './eu'
 import { gl } from './gl'
 
 export type { MessageKey }

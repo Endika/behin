@@ -206,7 +206,11 @@ describe('reveal view', () => {
   it('shows and copies exactly the original text, without the padding', async () => {
     const copied: string[] = []
     Object.defineProperty(navigator, 'clipboard', {
-      value: { writeText: (text: string) => (copied.push(text), Promise.resolve()) },
+      value: {
+        writeText: async (text: string) => {
+          copied.push(text)
+        },
+      },
       configurable: true,
     })
     try {
