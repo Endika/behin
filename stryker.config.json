@@ -1,6 +1,7 @@
 {
   "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
   "testRunner": "vitest",
+  "tsconfigFile": "",
   "coverageAnalysis": "perTest",
   "reporters": ["clear-text"],
   "clearTextReporter": { "logTests": false },
