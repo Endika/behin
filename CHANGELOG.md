@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.3](https://github.com/Endika/behin/compare/v1.1.2...v1.1.3) (2026-12-31)
+
+
+### Bug Fixes
+
+* **deps:** bump dev dependencies to clear security advisories ([3bd1ada](https://github.com/Endika/behin/commit/3bd1ada6f2b86c8a792fc71a6d648a865bc5af4c))
+
 ## [1.1.2](https://github.com/Endika/behin/compare/v1.1.1...v1.1.2) (2026-12-01)
 
 
